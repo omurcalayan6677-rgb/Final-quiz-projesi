@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrainQuiz Pro | Elite Challenge</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- FİNAL KRİTERİ: jQuery Kütüphanesi Entegrasyonu -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- FİNAL KRİTERİ: Harici Eklenti (Plugin - Slick Slider) CSS ve JS Bağlantıları -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.js"></script>
+</head>
+<body>
+
+    <!-- ARKA PLAN ANİMASYON KONTEYNERİ (Quiz emojileri buraya yağacak) -->
+    <div id="quiz-rain-container"></div>
+
+    <header>
+        <div class="logo-container">
+            <img src="https://cdn-icons-png.flaticon.com/512/3407/3407024.png" alt="Logo" id="logo">
+            <h1 class="logo-text">Quiz Yarışması</h1> 
+        </div>
+        <nav>
+            <ul>
+                <!-- TAM 10 ADET ÇALIŞAN LİNK (FİNAL KRİTERİ) -->
+                <li><a class="nav-link" data-target="login-section">BAŞLA</a></li>
+                <li><a class="nav-link" data-target="kurallar-section">KURALLAR</a></li>
+                <li><a class="nav-link" data-target="liderlik-section">SKORLAR</a></li>
+                <li><a class="nav-link" data-target="hakkimizda-section">KÜNYE</a></li>
+                <li><a class="nav-link" data-target="iletisim-section">İLETİŞİM</a></li>
+                <li><a class="nav-link" data-target="sss-section">S.S.S.</a></li>
+                <li><a class="nav-link" data-target="guncellemeler-section">SÜRÜM NOTLARI</a></li>
+                <li><a class="nav-link" data-target="basarilar-section">ROZETLER</a></li>
+                <li><a class="nav-link" data-target="kaynakca-section">KAYNAKÇA</a></li>
+                <li><a class="nav-link" data-target="yardim-section">YARDIM</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- 1. SAYFA: GİRİŞ EKRANI -->
+        <section id="login-section" class="card content-area">
+            <div class="card-header">
+                <h2>Hoş Geldin, Şampiyon!</h2>
+                <p>Kategorini seç ve sınırlarını zorlamaya başla. Zekanı test etme vakti geldi.</p>
+            </div>
+            
+            <form id="player-form">
+                <div class="form-group">
+                    <label>Oyuncu Takma Adı</label>
+                    <input type="text" id="username" required placeholder="Nickinizi girin (Min 3 Harf)...">
+                </div>
+                <div class="form-group">
+                    <label>Yarışma Kategorisi</label>
+                    <select id="category-select">
+                        <option value="ag">🌐 Ağ Temelleri & Donanım</option>
+                        <option value="yazilim">💻 Yazılım & Web Dünyası</option>
+                        <option value="spor">💪 Spor & Fitness Bilimi</option>
+                        <option value="tasarim">🎨 Photoshop & Tasarım</option>
+                        <option value="kultur">🎭 Genel Kültür & Oyunlar</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Soru Sayısı (Maks 20)</label>
+                    <input type="number" id="question-count" min="1" max="20" value="10">
+                </div>
+                <button type="submit" class="btn primary-btn pulse">MEYDAN OKUMAYI BAŞLAT</button>
+            </form>
+        </section>
+
+        <!-- OYUN ALANI -->
+        <section id="quiz-section" class="card content-area hidden">
+            <div class="quiz-header">
+                <div class="question-info">
+                    <span id="q-number">SORU: 1</span>
+                    <h3 id="question-text">Soru metni yükleniyor...</h3>
+                </div>
+                <div id="timer-box">
+                    <span class="timer-icon">⏳</span>
+                    <span id="time">15</span>s
+                </div>
+            </div>
+            <div id="options-grid"></div>
+            <button id="next-btn" class="btn secondary-btn hidden">SIRADAKİ SORU →</button>
+        </section>
+
+        <!-- SONUÇ EKRANI -->
+        <section id="result-section" class="card content-area hidden">
+            <div class="result-container">
+                <div class="trophy-icon" style="font-size: 40px; text-align: center;">🏆</div>
+                <h2 id="result-title" style="text-align: center;">OYUN TAMAMLANDI!</h2>
+                <p id="result-message" style="text-align: center;">Harika bir performans sergiledin, işte detaylı istatistiklerin:</p>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">Toplam Soru</span>
+                        <span id="total-q-count" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Doğru Sayısı</span>
+                        <span id="correct-count" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item highlight">
+                        <span class="stat-label">Toplam Puan</span>
+                        <span id="final-score" class="stat-value">0</span>
+                    </div>
+                </div>
+                <button class="btn primary-btn" onclick="location.reload()">YENİDEN DENE</button>
+            </div>
+        </section>
+
+        <!-- 2. SAYFA: KURALLAR -->
+        <section id="kurallar-section" class="card content-area hidden">
+            <h2 class="section-title">Oyun Kuralları ve Mekanikleri</h2>
+            <p class="desc-text">BrainQuiz yarışmasına katılmadan önce aşağıdaki kuralları dikkatlice okumanız gerekmektedir. Adil bir oyun ortamı için bu kurallar tüm yarışmacılar için geçerlidir:</p>
+            <ul class="fancy-list" style="margin-top: 15px; line-height: 2;">
+                <li><strong>1- Puanlama Sistemi:</strong> Her doğru cevap size tam 5 puan kazandırır. Yanlış cevaplarda puanınız düşmez.</li>
+                <li><strong>2- Zaman Sınırı:</strong> Her soru için tam 15 saniye süreniz vardır. Kalan süre ekranın sağ üst köşesinde gösterilir.</li>
+                <li><strong>3- Zaman Aşımı:</strong> Eğer 15 saniye içinde hiçbir şıkkı işaretlemezseniz, sistem oyunu o anki skorunuzla otomatik olarak bitirir.</li>
+                <li><strong>4- Doğruyu Öğrenme:</strong> Yanlış bir şıkkı seçseniz dahi, sistem size doğru cevabı yeşil renkle göstererek öğrenmenizi sağlar.</li>
+                <li><strong>5- Hile Koruması:</strong> Sayfayı yenilemek veya sekmeyi kapatmak oyunu anında sonlandırır ve skorunuz kaydedilmez.</li>
+            </ul>
+        </section>
+
+        <!-- 3. SAYFA: LİDERLİK TABLOSU -->
+        <section id="liderlik-section" class="card content-area hidden">
+            <h2 class="section-title">Haftalık Liderler (Top 5)</h2>
+            <p class="desc-text">Bu hafta kategorilerinde en yüksek puanı alan şampiyonlar aşağıda listelenmiştir. Tablo verileri JavaScript kullanılarak dinamik olarak oluşturulmaktadır.</p>
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th>Sıra</th>
+                        <th>Oyuncu Adı</th>
+                        <th>Uzmanlık Kategorisi</th>
+                        <th>Toplam Skor</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                    <!-- JS Burayı dolduracak -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 4. SAYFA: KÜNYE -->
+        <section id="hakkimizda-section" class="card content-area hidden">
+            <h2 class="section-title">Proje Künyesi ve Hakkımızda</h2>
+            <p class="desc-text">BrainQuiz Elite, İnternet Programcılığı dersi için geliştirilmiş kapsamlı bir final projesidir. Amacımız, modern web standartlarına uygun, kullanıcı dostu ve eğlenceli bir interaktif platform oluşturmaktır.</p>
+            
+            <div class="tech-slider" style="margin-top: 25px; margin-bottom: 25px;">
+                <div><div style="background: #f1f3f8; padding: 25px; text-align: center; border-radius: 8px; color:#111;"><strong>🚀 %100 Duyarlı (Responsive) Tasarım:</strong> Tüm cihazlarda kusursuz görünüm.</div></div>
+                <div><div style="background: #eef2ff; padding: 25px; text-align: center; border-radius: 8px; color:#111;"><strong>🧩 jQuery ve Dinamik DOM:</strong> Kesintisiz, sayfa yenilemesiz deneyim.</div></div>
+                <div><div style="background: #fcf1f1; padding: 25px; text-align: center; border-radius: 8px; color:#111;"><strong>✨ Slick Slider Eklentisi:</strong> Harici kütüphanelerle zenginleştirilmiş yapı.</div></div>
+            </div>
+
+            <p class="desc-text" style="font-size: 16px; border-top: 1px solid #ddd; padding-top: 15px;"><strong>Geliştirici ve Tasarımcı:</strong> Ömür Calayan</p>
+        </section>
+
+        <!-- 5. SAYFA: İLETİŞİM -->
+        <section id="iletisim-section" class="card content-area hidden">
+            <h2 class="section-title">Bize Ulaşın</h2>
+            <p class="desc-text">Projeyle ilgili geri bildirimleriniz, hata bildirimleriniz veya işbirlikleri için aşağıdaki formu doldurarak bizimle doğrudan iletişime geçebilirsiniz.</p>
+            <form action="#" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label>Adınız Soyadınız</label>
+                    <input type="text" placeholder="Örn: Ahmet Yılmaz" required>
+                </div>
+                <div class="form-group">
+                    <label>E-Posta Adresiniz</label>
+                    <input type="email" placeholder="Örn: mail@ornek.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Mesajınız</label>
+                    <textarea placeholder="Görüşlerinizi detaylı bir şekilde buraya yazabilirsiniz..." rows="5" required></textarea>
+                </div>
+                <button class="btn primary-btn">MESAJI GÖNDER</button>
+            </form>
+        </section>
+
+        <!-- 6. SAYFA: S.S.S. -->
+        <section id="sss-section" class="card content-area hidden">
+            <h2 class="section-title">Sıkça Sorulan Sorular (S.S.S.)</h2>
+            <p class="desc-text">Kullanıcılarımızdan gelen en yaygın soruların cevaplarını burada derledik.</p>
+            <div style="margin-top: 20px;">
+                <h4 style="color: #00d2ff; margin-bottom: 5px;">1. Oyuna üye olmam gerekiyor mu?</h4>
+                <p style="margin-bottom: 15px; color: rgba(255,255,255,0.8);">Hayır, kayıt formuna sadece yarışmada görünmesini istediğiniz bir takma ad (nick) yazmanız yeterlidir. Üyelik veya şifre gerekmez.</p>
+                
+                <h4 style="color: #00d2ff; margin-bottom: 5px;">2. Sorular hangi zorluk seviyesinde?</h4>
+                <p style="margin-bottom: 15px; color: rgba(255,255,255,0.8);">Sorular kolaydan zora doğru karışık bir algoritma ile rastgele (random) seçilerek karşınıza çıkmaktadır.</p>
+                
+                <h4 style="color: #00d2ff; margin-bottom: 5px;">3. Liderlik tablosu ne sıklıkla güncelleniyor?</h4>
+                <p style="margin-bottom: 15px; color: rgba(255,255,255,0.8);">Şu an için liderlik tablosu haftalık periyotlarla güncellenmektedir. Sadece en yüksek puanı alan ilk 5 kişi listeye girebilir.</p>
+            </div>
+        </section>
+
+        <!-- 7. SAYFA: SÜRÜM NOTLARI -->
+        <section id="guncellemeler-section" class="card content-area hidden">
+            <h2 class="section-title">Sürüm Notları ve Güncellemeler</h2>
+            <p class="desc-text">BrainQuiz projesinin geliştirme sürecindeki milestone'lar ve eklenen yeni özellikler.</p>
+            
+            <div style="border-left: 3px solid #00d2ff; padding-left: 15px; margin-top: 20px;">
+                <h3 style="margin-bottom: 5px;">v2.0 - Final Güncellemesi (Mevcut)</h3>
+                <ul style="list-style-type: square; margin-left: 20px; line-height: 1.8; color: rgba(255,255,255,0.8);">
+                    <li>jQuery kütüphanesi entegre edildi.</li>
+                    <li>Slick Slider eklentisi ile harici kütüphane desteği sağlandı.</li>
+                    <li>Mobil uyumluluk (Responsive Design) %100 seviyesine çıkarıldı.</li>
+                    <li>Sayfa sayısı 5'ten 10'a yükseltildi.</li>
+                    <li>Arka plana interaktif Quiz Yağmuru animasyonu çakıldı!</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 8. SAYFA: ROZETLER -->
+        <section id="basarilar-section" class="card content-area hidden">
+            <h2 class="section-title">Kazanılabilir Rozetler</h2>
+            <p class="desc-text">Oyunda gösterdiğiniz üstün başarılar sonucunda kazanabileceğiniz unvanlar ve rozetler aşağıdadır:</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                <div style="background: rgba(255, 215, 0, 0.05); padding: 15px; border-radius: 10px; border: 1px solid rgba(255, 215, 0, 0.3);">
+                    <h3 style="color: #ffd700;">🥇 Kusursuz Fırtına</h3>
+                    <p style="font-size: 14px; margin-top: 5px; color: rgba(255,255,255,0.8);">Seçtiğiniz kategoride 20 sorunun tamamını yanlışsız ve süre bitmeden cevaplayın.</p>
+                </div>
+                <div style="background: rgba(46, 213, 115, 0.05); padding: 15px; border-radius: 10px; border: 1px solid rgba(46, 213, 115, 0.3);">
+                    <h3 style="color: #2ed573;">⚡ Flaş Gibi</h3>
+                    <p style="font-size: 14px; margin-top: 5px; color: rgba(255,255,255,0.8);">Bir soruyu ekrana geldikten sonraki ilk 3 saniye içerisinde doğru cevaplayın.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. SAYFA: KAYNAKÇA -->
+        <section id="kaynakca-section" class="card content-area hidden">
+            <h2 class="section-title">Proje Kaynakçası</h2>
+            <p class="desc-text">Bu uygulamanın geliştirilmesinde aşağıdaki resmi dokümantasyonlar ve kütüphanelerden faydalanılmıştır:</p>
+            <ul style="margin-top: 20px; line-height: 2.2; color: rgba(255,255,255,0.8);">
+                <li><strong>MDN Web Docs:</strong> JavaScript Array ve Object manipülasyonu yönergeleri.</li>
+                <li><strong>jQuery Documentation:</strong> DOM seçicileri ve fade efektleri için resmi kılavuz.</li>
+                <li><strong>Slick Carousel:</strong> Künye sayfasındaki harici dinamik kaydırıcı yapısı.</li>
+                <li><strong>Google Fonts:</strong> Uygulamanın modern tipografisi için 'Poppins' font ailesi.</li>
+            </ul>
+        </section>
+
+        <!-- 10. SAYFA: YARDIM -->
+        <section id="yardim-section" class="card content-area hidden">
+            <h2 class="section-title">Yardım ve Sorun Giderme</h2>
+            <p class="desc-text">Uygulamayı kullanırken teknik bir sorun yaşarsanız aşağıdaki çözüm yollarını deneyebilirsiniz:</p>
+            
+            <div style="margin-top: 20px; background: rgba(255, 193, 7, 0.1); color: #ffeeba; padding: 15px; border-radius: 8px; border: 1px solid rgba(255, 193, 7, 0.3);">
+                <h4 style="margin-bottom: 5px;">Sorun: Şıklara tıklayamıyorum!</h4>
+                <p style="color: rgba(255,255,255,0.8);">Çözüm: Eğer süreniz dolduysa veya bir şıkkı zaten seçtiyseniz güvenlik gereği tıklamalar engellenir. "Sıradaki Soru" butonunun belirmesini bekleyin.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
